@@ -1,0 +1,16 @@
+{
+  "name": "@verifyflow/verify",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Browser verification engine: Playwright E2E + axe-core accessibility + visual regression for CI.",
+  "scripts": {
+    "verify": "echo \"verify: not implemented yet (see README)\" && exit 1",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "axe-core": "^4",
+    "typescript": "^5"
+  }
+}

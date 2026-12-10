@@ -1,0 +1,33 @@
+image: node:22-bookworm
+
+stages:
+  - install
+  - build
+  - verify
+
+before_script:
+  - corepack enable
+  - corepack prepare pnpm@12.4.2 --activate
+
+install:
+  stage: install
+  script:
+    - pnpm install --frozen-lockfile
+  cache:
+    key: pnpm-store
+    paths:
+      - .pnpm-store
+
+build:
+  stage: build
+  script:
+    - pnpm build
+    - pnpm typecheck
+    - pnpm lint
+    - pnpm test
+
+verify:
+  stage: verify
+  script:
+    - pnpm verify
+  allow_failure: true

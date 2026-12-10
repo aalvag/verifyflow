@@ -1,0 +1,22 @@
+{
+  "name": "verifyflow",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Payments dashboard monorepo with automated browser verification (Playwright + axe) in CI.",
+  "packageManager": "pnpm@12.4.2",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "verify": "pnpm --filter @verifyflow/verify run verify"
+  },
+  "devDependencies": {
+    "turbo": "^2"
+  }
+}

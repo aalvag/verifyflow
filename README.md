@@ -1,10 +1,15 @@
 # VerifyFlow
 
-A public, production-grade demo of a fintech payments dashboard — and the platform
-machinery that keeps it shippable: a pnpm/Turborepo monorepo with a Next.js web app,
-a GraphQL API, a shared design-system package, passkey (WebAuthn) authentication,
-and an automated browser-verification engine (Playwright + axe-core: end-to-end,
-WCAG 2.2 accessibility, and visual regression) gating every merge in CI.
+A public demo of a payments dashboard — and the platform machinery around it:
+a pnpm/Turborepo monorepo with a Next.js web app, a GraphQL API, a shared
+design-system package, passkey (WebAuthn) authentication, and (from Phase 4)
+automated browser verification — Playwright end-to-end checks, automated
+accessibility audits, and visual regression — gating merges in GitHub Actions.
+
+Today the repo is a scaffold: the web landing and a GraphQL health endpoint
+build and typecheck, but verification is not implemented yet (`pnpm verify`
+fails on purpose until Phase 4). Nothing below should be read as shipped
+beyond the scaffold — see `docs/ROADMAP.md` for what exists.
 
 Built to demonstrate frontend platform engineering end to end: shared packages,
 preview environments, verification gates, experimentation, and web performance

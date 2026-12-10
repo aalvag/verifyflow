@@ -4,8 +4,7 @@ paths: ["**/auth/**", "apps/api/src/**", "apps/web/app/login/**"]
 
 # Seguridad y auth — WebAuthn, sesión y headers
 
-> `v1.0` · Actualizado: 2026-12-10 · **On demand:** leer explícitamente antes de tocar
-> login, sesión, transferencias o headers de seguridad.
+> `v1.0` · Actualizado: 2026-12-10
 > **Qué es:** Autenticación passwordless con passkeys (WebAuthn/FIDO2), sesión con
 > cookie HttpOnly, confirmación step-up para operaciones sensibles y hardening de
 > browser (CSP, headers) en la capa web.

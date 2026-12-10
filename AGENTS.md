@@ -25,7 +25,7 @@
   librerías de UI de terceros sin una decisión escrita en `docs/ARCHITECTURE.md`.
 - **Auth:** WebAuthn/passkeys (FIDO2), sesión HttpOnly, step-up para transferencias.
 - **Verificación:** Playwright + axe-core + regresión visual en `packages/verify`,
-  gate de merge en GitHub Actions y GitLab CI.
+  gate de merge en GitHub Actions (GitLab espejo cortado en la revisión adversarial).
 
 ## Comandos no-obvios
 

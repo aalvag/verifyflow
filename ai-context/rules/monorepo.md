@@ -14,8 +14,9 @@ paths: ["apps/**", "packages/**", "package.json", "pnpm-workspace.yaml", "turbo.
 
 1. **Fronteras por paquete.** `web` consume `api` por HTTP/GraphQL, nunca por import.
    `ui` no conoce GraphQL ni rutas; `verify` no conoce componentes: conoce URLs y flujos.
-2. **Lo compartido se versiona.** Cuando `packages/ui`_(o cualquier paquete) cambie su
-   API pública, entra Changeset: el cambio se anuncia, no se filtra en silencio.
+2. **Lo compartido se versiona cuando se publica.** Sin paquetes publicados no hay
+   Changesets: ceremonia vacía en un demo. Si `packages/ui` se publica algún día,
+   entra Changeset en ese momento; mientras tanto, el contrato es el git history.
 3. **Turbo manda en el orden.** Si un paquete necesita el build de otro, se declara en
    el `dependsOn` del task, no con un script manual `cd ../x && build`.
 4. **Raíz mínima.** En la raíz solo viven workspace, turbo y tsconfig base. Config de

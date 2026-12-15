@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Browser verification engine: Playwright E2E + axe-core accessibility + visual regression for CI.",
   "scripts": {
-    "verify": "echo \"verify: not implemented yet (see README)\" && exit 1",
+    "verify": "playwright test",
+    "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

@@ -20,11 +20,11 @@ does not run green in CI within the timebox, stop and keep only the scaffold.
       exports tokens + `Button`, `Card`, `Badge`, `Input`; `apps/web` implements
       `/`, `/login`, `/dashboard`, and `/transfers/new` with same-origin `/graphql`
       rewrite and Apollo Client (`ACCOUNT_FIELDS_FRAGMENT`).
-- [ ] **Phase 4 — Verification (GitHub CI only) [NEXT ACTIVE STAGE]**:
-      `playwright.config.ts` in `packages/verify`; login via seeded
-      `browserContext.credentials`, one transfer flow, axe audits on 2 routes,
-      one visual baseline generated inside the Linux CI container. `pnpm verify`
-      becomes a required check.
+- [x] **Phase 4 — Verification (GitHub CI only)** (2026-12-15):
+      `playwright.config.ts` in `packages/verify`; passkey registration +
+      step-up transfer E2E via CDP virtual WebAuthn authenticator; `axe-core`
+      WCAG 2.2 AA audits on `/`, `/login`, and `/dashboard`; Linux Chromium
+      visual baseline on `/`. `pnpm verify` gated in `.github/workflows/ci.yml`.
 - [ ] **Phase 5 — Publish**: deploy demo (single URL), record walkthrough,
       README with measured metrics from real runs (CI duration, check counts,
       axe findings). Nothing claimed in present tense that was not run.

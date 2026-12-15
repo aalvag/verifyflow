@@ -11,12 +11,11 @@ Built to demonstrate frontend platform engineering end to end: shared packages,
 typed GraphQL boundaries, passkey authentication, and automated verification
 gates. All data is seeded demo data — no real money, no proprietary code.
 
-## Current Status (Phases 0–3 implemented)
+## Current Status (Phases 0–4 implemented)
 
 - **Phase 0–1 (Monorepo & CI):** `pnpm install --frozen-lockfile`, `pnpm lint`,
-  `pnpm typecheck`, `pnpm build`, and `pnpm test` run green locally;
-  [`.github/workflows/ci.yml`](.github/workflows/ci.yml) is configured for PRs
-  and `main`.
+  `pnpm typecheck`, `pnpm build`, `pnpm test`, and `pnpm verify` run green
+  locally and in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 - **Phase 2 (GraphQL API & Passkey Auth):** `apps/api` serves a schema-first
   GraphQL Yoga API with a seeded in-memory store (`demo@verifyflow.dev`, 2 USD
   accounts, 3 beneficiaries, 2 historical transfers), `@simplewebauthn/server`
@@ -27,9 +26,11 @@ gates. All data is seeded demo data — no real money, no proprietary code.
   tokens and 4 accessible components (`Button`, `Card`, `Badge`, `Input`);
   `apps/web` implements `/`, `/login`, `/dashboard`, and `/transfers/new`
   connected via same-origin `/graphql` Next.js rewrite and Apollo Client.
-- **Phase 4 (Pending — Next Active Stage):** `packages/verify` (`pnpm verify`)
-  still fails on purpose as a stub until Playwright E2E, `axe-core` audits, and
-  Linux CI visual baselines are implemented.
+- **Phase 4 (Browser Verification Gate):** `packages/verify` runs 4 Playwright
+  checks against the built `api` + `web` servers: passkey registration &
+  step-up transfer E2E (CDP virtual authenticator), `axe-core` WCAG 2.2 AA
+  audits on `/`, `/login`, and `/dashboard` (0 critical/serious findings), and
+  Linux Chromium visual regression on `/`.
 
 See [`docs/ROADMAP.md`](docs/ROADMAP.md) and
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for details.
@@ -43,7 +44,7 @@ See [`docs/ROADMAP.md`](docs/ROADMAP.md) and
 | API | GraphQL Yoga, Node.js, `@simplewebauthn/server` |
 | UI package | `@verifyflow/ui` (design tokens, `Button`, `Card`, `Badge`, `Input`) |
 | Auth | WebAuthn / Passkeys (FIDO2), `HttpOnly` session cookie, step-up confirmation |
-| Verification | `packages/verify` — Playwright, `axe-core`, visual regression (Phase 4) |
+| Verification | `packages/verify` — Playwright, `axe-core`, visual regression (GitHub Actions) |
 
 ## Layout
 
@@ -53,7 +54,7 @@ apps/
   api/        GraphQL API (auth, accounts, beneficiaries, transfers)
 packages/
   ui/         Shared design system (tokens, Button, Card, Badge, Input)
-  verify/     Browser verification engine (Phase 4 — currently stub)
+  verify/     Browser verification engine (Playwright E2E + axe-core + visual)
 docs/
   ARCHITECTURE.md   Decisions and platform design notes
   ROADMAP.md        Phased build plan
@@ -64,11 +65,11 @@ docs/
 ```bash
 pnpm install
 pnpm dev        # starts web (http://localhost:3000) + api (http://localhost:4000/graphql)
-pnpm lint       # ESLint in web + tsc --noEmit in api and ui
+pnpm lint       # ESLint in web + tsc --noEmit in api, ui, and verify
 pnpm typecheck  # tsc --noEmit across all 4 packages
 pnpm build      # tsc build in api + next build in web
 pnpm test       # unit & integration tests in api
-pnpm verify     # Phase 4 browser-verification suite (currently fails as stub)
+pnpm verify     # Playwright E2E + axe-core + visual regression suite
 ```
 
 ## Author

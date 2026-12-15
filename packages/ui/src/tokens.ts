@@ -5,7 +5,7 @@ export const tokens = {
     muted: "#6b7280",
     accent: "#2563eb",
     danger: "#dc2626",
-    success: "#16a34a",
+    success: "#15803d",
   },
   radius: {
     sm: "4px",

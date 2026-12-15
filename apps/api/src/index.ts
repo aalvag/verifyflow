@@ -1,20 +1,7 @@
-import { createSchema, createYoga } from "graphql-yoga";
 import { createServer } from "node:http";
+import { createApiApp } from "./app.js";
 
-const schema = createSchema({
-  typeDefs: /* GraphQL */ `
-    type Query {
-      health: String!
-    }
-  `,
-  resolvers: {
-    Query: {
-      health: () => "ok",
-    },
-  },
-});
-
-const yoga = createYoga({ schema, graphqlEndpoint: "/graphql" });
+const yoga = createApiApp();
 const server = createServer(yoga);
 
 const port = Number(process.env.PORT ?? 4000);

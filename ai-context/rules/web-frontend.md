@@ -2,22 +2,16 @@
 paths: ["apps/web/**", "packages/ui/**"]
 ---
 
-# Web frontend — Next.js, semántica y accesibilidad
+# Web Frontend — Next.js, Semantics & Accessibility
 
-> `v1.0` · Actualizado: 2026-12-10
-> **Qué es:** Toda pantalla de `apps/web` y todo componente de `packages/ui` cumplen
-> WCAG 2.2 AA como piso: elemento nativo o del design system antes que ARIA, teclado y
-> foco visible en lo interactivo, nombre accesible en cada control, errores anunciados.
-> **Revisar:** ✅ `<button>`/`<a>`/`<input>` nativos o de `packages/ui`, nunca `div` clickeable · ✅ Íconos-botón con nombre accesible · ✅ Input con `<label>` asociado y error vinculado (`aria-describedby`/`aria-live`) · ✅ `data-testid` en todo elemento que un test toca o verifica (no reemplaza el nombre) · ❌ `@click`/`onClick` en `div`/`span`/`img` · ❌ `tabIndex` positivo · ❌ `outline: none` sin foco visible que lo reemplace · ❌ `placeholder` como único label · ❌ Estado comunicado solo con color
+> `v1.1` · Updated: 2026-12-15
+> **What it is:** Every route in `apps/web` and every component in `packages/ui` enforces WCAG 2.2 AA as a baseline: native HTML elements or design-system primitives before ARIA, full keyboard navigation, visible focus, accessible labels, and announced dynamic updates.
+> **Checklist:** ✅ Native `<button>`/`<a>`/`<input>` or `@verifyflow/ui` primitives · ✅ Associated `<label>` + `aria-describedby`/`aria-live` errors · ✅ `data-testid` on interactive/asserted elements (without replacing accessible names) · ❌ `onClick` on `div`/`span`/`img` · ❌ Positive `tabIndex` · ❌ `outline: none` without replacement · ❌ `placeholder` as sole label · ❌ State conveyed by color alone
 
-## Principios
+## Principles
 
-1. **Server Components por defecto.** `"use client"` solo donde hay estado, eventos o
-   efectos de browser. Un Client Component no arrastra al árbol server entero.
-2. **Semántica antes que ARIA.** Landmarks (`header`, `main`, `nav`), un solo `h1` por
-   página y headings en orden. ARIA solo completa lo que el elemento no resuelve.
-3. **El design system manda.** Si `packages/ui` tiene el componente, se usa; un color o
-   espaciado fuera de tokens necesita decisión en `docs/ARCHITECTURE.md`, no un hex suelto.
-4. **Datos del servidor, estado en el cliente.** Lo que viene de GraphQL se declara en
-   la capa de datos; los componentes reciben props tipadas, no fetchean por su cuenta.
-   El procedimiento completo de auditoría está en el skill `accessibility`.
+1. **Server Components by default.** Add `"use client"` only where browser state, event handlers, or WebAuthn APIs are required.
+2. **Semantics before ARIA.** Use landmarks (`header`, `aside`, `main`, `nav`), one `<h1>` per page, and ordered headings. ARIA only fills gaps native elements cannot express.
+3. **Design system first.** Use `@verifyflow/ui` components and tokens; see `ai-context/rules/ui-editorial.md` for color, border, and typography rules.
+4. **Typed data layer.** GraphQL queries and fragments live in the data layer; UI components receive typed props and never invent ad-hoc fetch wrappers.
+   Full audit procedure: `ai-context/skills/accessibility/SKILL.md`.

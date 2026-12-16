@@ -2,21 +2,15 @@
 paths: ["**/auth/**", "apps/api/src/**", "apps/web/app/login/**"]
 ---
 
-# Seguridad y auth — WebAuthn, sesión y headers
+# Security & Auth — WebAuthn, Sessions & Step-Up
 
-> `v1.0` · Actualizado: 2026-12-10
-> **Qué es:** Autenticación passwordless con passkeys (WebAuthn/FIDO2), sesión con
-> cookie HttpOnly, confirmación step-up para operaciones sensibles y hardening de
-> browser (CSP, headers) en la capa web.
-> **Revisar:** ✅ Autorización server-side en cada mutación (la UI no es frontera) · ✅ Secuencias de desafío WebAuthn de un solo uso, con expiración · ✅ Cookie de sesión `HttpOnly + Secure + SameSite=Lax` (o más estricta) · ✅ CSP sin `unsafe-inline` donde sea posible · ❌ Token sensible en `localStorage` · ❌ Challenge WebAuthn reutilizable o sin origen validado · ❌ Detalle interno en errores al cliente · ❌ Secretos en el repo (`.env*` va gitignored, siempre)
+> `v1.1` · Updated: 2026-12-15
+> **What it is:** Passwordless authentication via passkeys (WebAuthn/FIDO2), `HttpOnly` session cookies, and mandatory passkey step-up confirmation for sensitive transfer mutations.
+> **Checklist:** ✅ Server-side authorization on every mutation · ✅ Single-use, expiring WebAuthn challenges · ✅ `HttpOnly + SameSite=Lax` (+ `Secure` in production) session cookies · ✅ Origin/RP ID validation on WebAuthn assertions · ❌ Sensitive tokens in `localStorage` · ❌ Reusable WebAuthn challenges · ❌ Internal stack traces in client errors · ❌ Committed secrets (`.env*` gitignored)
 
-## Principios
+## Principles
 
-1. **Passkeys primero.** No hay fallback de contraseña que baje el nivel: si el flujo
-   es passwordless, todo el flujo lo es, con recovery explícito y auditado.
-2. **Step-up para lo irreversible.** Crear/confirmar una transferencia exige
-   re-verificación (passkey con `userVerification: required`), no solo sesión activa.
-3. **El servidor decide.** Cada resolver autoriza contra el usuario del contexto;
-   ocultar botones en la UI es cosmética, nunca control de acceso.
-4. **Errores opacos afuera, detalle en logs.** Nada de stacks, SQL ni flags internos
-   en respuestas al cliente.
+1. **Passkeys first.** No password fallback that weakens the auth model: registration and sign-in both use WebAuthn ceremonies.
+2. **Step-up for irreversible actions.** Creating a transfer requires a fresh WebAuthn assertion (`userVerification: required`), not just an active session cookie.
+3. **Server decides.** Every resolver authorizes against the context session user; client UI state is strictly presentation.
+4. **Opaque external errors.** Never leak internal IDs, stack traces, or SQL/store details in GraphQL error responses.

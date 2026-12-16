@@ -2,20 +2,15 @@
 paths: ["apps/api/**"]
 ---
 
-# API GraphQL — schema-first, resolvers finos
+# API GraphQL — Schema-First & Thin Resolvers
 
-> `v1.0` · Actualizado: 2026-12-10
-> **Qué es:** El schema GraphQL es el contrato: se diseña antes que el resolver. Los
-> resolvers traducen entrada/salida; la lógica de negocio vive en servicios testeables.
-> **Revisar:** ✅ Tipos y campos nuevos declarados en el schema con descripción · ✅ Usuario/permiso desde el contexto de la request, nunca desde args del cliente · ✅ Errores de dominio tipados y pacientes (nunca stack traces ni mensajes internos) · ✅ Mutaciones idempotentes o con clave explícita en transferencias · ❌ Resolver que abre DB, hashea o valida reglas de negocio inline · ❌ Campo expuesto "por las dudas" sin consumidor · ❌ N+1 sin dataloader cuando una lista crece
+> `v1.1` · Updated: 2026-12-15
+> **What it is:** The GraphQL schema is the contract: design types and semantics before writing resolvers. Resolvers translate input/output; business logic lives in testable services.
+> **Checklist:** ✅ New types/fields declared in the schema · ✅ User identity and authz derived from request context, never client args · ✅ Typed domain errors (never stack traces or internal details) · ✅ Idempotency key enforced on transfer mutations · ❌ Business rules or persistence logic inline in resolvers · ❌ Unused speculative fields · ❌ Unbounded N+1 queries
 
-## Principios
+## Principles
 
-1. **Schema-first.** Primero el tipo GraphQL y su semántica (¿puede ser null? ¿quién lo
-   ve?), después el resolver. Romper un campo publicado es breaking change: se versiona.
-2. **Resolvers finos.** Resolver = validar forma + llamar al servicio + mapear salida.
-   Si un resolver pasa de ~20 líneas, la lógica va a un servicio con tests propios.
-3. **Authz en el servidor, siempre.** Que la UI oculte un botón no es control de acceso:
-   cada query/mutación autoriza contra el usuario del contexto.
-4. **Errores para humanos.** Códigos estables (`UNAUTHENTICATED`, `FORBIDDEN`,
-   `VALIDATION`) y mensajes seguros; el detalle interno va a logs, no a la respuesta.
+1. **Schema-first.** Define GraphQL types, nullability, and semantics before implementing resolvers. Breaking changes to published fields require explicit versioning.
+2. **Thin resolvers.** Resolver = validate shape + delegate to service + map output. If a resolver exceeds ~20 lines, extract logic into a service with unit/integration tests.
+3. **Server-side authorization.** Hiding a button in the UI is never access control; every query and mutation authorizes against the authenticated context user.
+4. **Safe, stable errors.** Return stable domain error codes (`UNAUTHENTICATED`, `FORBIDDEN`, `VALIDATION`) and human-safe messages; internal details stay in server logs.

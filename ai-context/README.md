@@ -1,30 +1,23 @@
-# ai-context — harness de verifyflow
+# ai-context — VerifyFlow Agent Harness
 
-Contexto para agentes (y humanos apurados): convenciones, procedimientos y límites
-del proyecto en un solo lugar. Estilo inspirado en el harness de `front-b2b`:
-**rules** que se inyectan por `paths:` y **skills** que auto-invocan por descripción.
+Structured engineering context for AI agents and human contributors: path-scoped rules, executable workflow skills, and automated CI validation.
 
-## Mapa
+## Layout
 
-| Carpeta | Qué es |
+| Path | Purpose |
 |---|---|
-| `rules/` | Convenciones por área. `INDEX.md` es el router: dice qué rule leer para cada tarea. |
-| `skills/` | Procedimientos paso a paso (`browser-verify`, `accessibility`). Enlazados desde `.agents/skills/` para discovery. |
+| `rules/` | Area-specific conventions with `paths:` frontmatter. `INDEX.md` is the router. |
+| `skills/` | Step-by-step procedures (`feature-flow`, `adversarial-review`, `accessibility`, `browser-verify`), symlinked in `.agents/skills/`. |
 
-## Cómo se usa
+## How to Use
 
-1. Empezá por `../AGENTS.md` (fuente de verdad del repo).
-2. Antes de escribir código, leé la rule cuyo `paths:` matchea el archivo que vas a tocar
-   (tabla en `rules/INDEX.md`). En harnesses con inyección, abrir el archivo con
-   `Read` trae la rule adjunta; por shell (`cat`) nadie la carga.
-3. Si la tarea es un procedimiento (verificar en browser, auditar accesibilidad),
-   invocá el skill correspondiente y seguí sus pasos en orden.
-4. `docs/` (raíz del repo) tiene el diseño y el plan: `ARCHITECTURE.md` y `ROADMAP.md`.
-   Este folder gobierna *cómo* se escribe código; `docs/` gobierna *qué* se construye.
+1. Start at `../AGENTS.md` (repository source of truth).
+2. Before editing code, read the rule whose `paths:` matches the files you will touch (see `rules/INDEX.md`).
+3. For multi-step workflows (delivering a feature, reviewing a diff, auditing accessibility, running browser verification), follow the matching skill in `skills/`.
+4. `docs/ARCHITECTURE.md` and `docs/ROADMAP.md` define *what* is built; `ai-context/` defines *how* it is built and verified.
 
-## Mantenimiento
+## Maintenance & CI Enforcement
 
-- Una rule nueva nace de un error real o una decisión repetida, no de una preferencia.
-- Si una rule deja de cumplirse en el código, se corrige la rule o el código en el
-  mismo PR: nunca quedan desalineados en silencio.
-- Prioridad si dos rules se solapan: gana la más específica (archivo > carpeta > repo).
+- Every rule in `rules/` must have valid `paths:` frontmatter and be registered in `rules/INDEX.md`.
+- Every skill in `skills/` must have `SKILL.md` with `name:` and `description:` frontmatter and a matching symlink in `.agents/skills/`.
+- `pnpm check:ai-context` runs in GitHub Actions CI on every push and PR so the harness stays aligned with the codebase.

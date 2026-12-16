@@ -1,21 +1,17 @@
-# Rules de verifyflow — router
+# VerifyFlow Rules — Router
 
-**Cómo usarlo:** buscar en la tabla la rule que aplica a la tarea y leer ese archivo antes
-de escribir código. No hace falta leerlas todas.
+**How to use:** Find the rule(s) matching the area you are editing and read them before writing code.
 
-Columna *When it loads*: `on match` entra sola cuando se lee un archivo que matchea su
-`paths:` — no hay que abrirla. `on demand` **hay que leerla explícitamente**: no hay glob
-que la dispare, así que nadie la carga por vos.
+- `on match`: Automatically injected by harnesses that support `paths:` globs when reading matching files.
+- `on demand`: Must be read explicitly when working on cross-cutting concerns.
 
-Este INDEX sí está siempre en contexto: es el único archivo sin `paths:` que vive en
-`ai-context/rules/`, y está para que las `on demand` sean descubribles.
+Priority if two rules overlap (most specific wins): file > package > repo.
 
-Prioridad si dos rules se solapan (gana la más específica): archivo > carpeta > repo.
-
-| Rule | When it loads | Leer | Qué cubre |
+| Rule | When it loads | Path | Scope |
 |---|---|---|---|
-| `monorepo` — fronteras pnpm/Turbo, sin imports cruzados entre apps | **on match** | `ai-context/rules/monorepo.md` | `apps/*` nunca importa otra app; lo compartido va a `packages/*`; scripts turbo por paquete; cambios de paquete compartido con Changesets. |
-| `web-frontend` — Next.js App Router, semántica y accesibilidad en UI | **on match** | `ai-context/rules/web-frontend.md` | Server Components por defecto; elementos nativos/`packages/ui` antes que ARIA; teclado, foco visible, labels y `data-testid` en lo interactivo. |
-| `api-graphql` — schema-first, resolvers finos, errores tipados | **on match** | `ai-context/rules/api-graphql.md` | El schema manda; lógica en servicios; nunca exponer errores internos; auth desde el contexto, no desde args. |
-| `verification` — Playwright + axe + visual deterministas como gate | **on match** | `ai-context/rules/verification.md` | Datos semilla deterministas, nombres de test por flujo, baselines versionadas, fallas bloquean merge. |
-| `security-auth` — WebAuthn, sesión HttpOnly, CSP y step-up | **on match** | `ai-context/rules/security-auth.md` | Paths de auth/API/web-login: se inyecta al abrir esos archivos. Passkeys sobre contraseñas; autorización server-side en cada mutación. |
+| `monorepo` | **on match** | `ai-context/rules/monorepo.md` | pnpm/Turbo boundaries, zero cross-app imports, shared packages in `packages/*`. |
+| `web-frontend` | **on match** | `ai-context/rules/web-frontend.md` | Next.js App Router, Server Components by default, native semantics, WCAG 2.2 AA, `data-testid`. |
+| `ui-editorial` | **on match** | `ai-context/rules/ui-editorial.md` | Editorial light design system (`#FAFAFA`/`#FFFFFF`/`#E5E7EB`/`#0F172A`), zero shadows/gradients/decorative icons, `tabular-nums`. |
+| `api-graphql` | **on match** | `ai-context/rules/api-graphql.md` | Schema-first GraphQL Yoga, thin resolvers, business logic in services, typed domain errors. |
+| `verification` | **on match** | `ai-context/rules/verification.md` | Deterministic Playwright E2E, `axe-core` WCAG 2.2 AA, versioned visual baselines as CI gate. |
+| `security-auth` | **on match** | `ai-context/rules/security-auth.md` | WebAuthn/FIDO2 passkeys, `HttpOnly` session cookies, transfer step-up verification, server-side authz. |

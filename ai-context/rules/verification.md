@@ -2,22 +2,15 @@
 paths: ["packages/verify/**", "**/*.spec.ts", "**/*.e2e.ts"]
 ---
 
-# Verificación — Playwright + axe + visual como gate de merge
+# Verification — Playwright, axe-core & Visual Regression Gate
 
-> `v1.0` · Actualizado: 2026-12-10
-> **Qué es:** `packages/verify` corre los flujos críticos (login con passkey, crear
-> transferencia, historial) con datos semilla deterministas, audita WCAG 2.2 con axe
-> y compara capturas. Una falla bloquea el merge: no hay botón "run anyway" en el repo.
-> **Revisar:** ✅ Datos semilla fijos (mismos IDs, mismos montos en cada corrida) · ✅ Selectores por rol/label/`data-testid`, nunca por clases de CSS utilitarias frágiles · ✅ Baseline visual actualizada solo con revisión humana del diff · ✅ Falla de a11y crítica/seria = roja · ❌ `waitForTimeout`/sleeps fijos · ❌ Test que depende de la hora, el orden o de otro test · ❌ Screenshot baseline commiteado sin mirar el cambio visual
+> `v1.1` · Updated: 2026-12-15
+> **What it is:** `packages/verify` executes end-to-end user flows (passkey registration, seeded balances, step-up transfer), audits WCAG 2.2 AA with `axe-core`, and enforces visual regression baselines. Failures block merge in CI.
+> **Checklist:** ✅ Deterministic seeded data (fixed IDs and amounts) · ✅ Role/label/`data-testid` selectors, never brittle utility classes · ✅ Visual baselines updated only after human/visual inspection · ✅ Zero `critical`/`serious` axe violations · ❌ `waitForTimeout` / arbitrary sleeps · ❌ Time- or order-dependent tests · ❌ Blindly overwriting visual baselines
 
-## Principios
+## Principles
 
-1. **Determinismo sobre velocidad.** Semilla fija y relojes controlados valen más que
-   correr rápido y flaky. Un test flaky se arregla o se borra; no se reintenta en CI.
-2. **Un test = un flujo de usuario.** Nombres por intención (`user can pay a beneficiary
-   with passkey step-up`), no por implementación interna.
-3. **Accesibilidad en cada ruta tocada.** Toda pantalla nueva entra a la suite con su
-   auditoría axe; "después lo vemos" no existe.
-4. **El reporte es el entregable.** Cada corrida deja reporte (HTML/adjuntos) revisable
-   desde el PR; el verde silencioso sin evidencia no cuenta. El procedimiento está en
-   el skill `browser-verify`.
+1. **Determinism over speed.** Fixed seeds and condition-based waits (`waitForURL`, `toBeVisible`) beat fast-and-flaky. Fix flaky waits; never bump retries to hide them.
+2. **One test = one user journey.** Name tests by user intent (`user can register a passkey, view seeded balances, and execute a step-up transfer`).
+3. **Every route audited for accessibility.** Any new or redesigned route is audited with `auditRouteWithAxe` (WCAG 2.2 AA, zero `critical`/`serious` violations).
+4. **Evidence required.** CI uploads the Playwright HTML report and failure screenshots/traces as artifacts. Full procedure: `ai-context/skills/browser-verify/SKILL.md`.

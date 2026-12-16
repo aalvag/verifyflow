@@ -1,77 +1,62 @@
 # AGENTS.md — verifyflow
 
-## Fuente de verdad
+## Source of Truth
 
-- **Este repo** → todo el contexto vive acá: rules en `ai-context/rules/`, skills en
-  `ai-context/skills/` (enlazados en `.agents/skills/` para discovery). No hay
-  cross-team: es un proyecto personal público.
-- **Diseño y plan** → `docs/ARCHITECTURE.md` y `docs/ROADMAP.md`.
+- **Repository harness:** All agent conventions live here — path-scoped rules in `ai-context/rules/` and step-by-step skills in `ai-context/skills/` (symlinked in `.agents/skills/` for discovery).
+- **Architecture & plan:** `docs/ARCHITECTURE.md` and `docs/ROADMAP.md`.
 
 ## Git
 
-- **Rama principal:** `main`
-- **Commits:** `<type>(<scope>): <desc>` en inglés, p. ej. `feat(web): passkey login`
-- **Package manager:** pnpm (nunca npm/yarn adentro del monorepo). Builds scripts
-  aprobados: `esbuild` (`allowBuilds` en `pnpm-workspace.yaml`).
+- **Main branch:** `main`
+- **Commits:** Conventional Commits in English, `<type>(<scope>): <description>`, e.g. `feat(web): passkey login`.
+- **Package manager:** `pnpm` (never `npm` or `yarn` inside the monorepo). Approved build scripts: `esbuild` (`allowBuilds` in `pnpm-workspace.yaml`).
 
 ## Stack
 
-- **Monorepo:** pnpm workspaces + Turborepo. Node ≥ 20.
-- **Web:** Next.js (App Router) + React + TypeScript. Server Components por defecto;
-  Client Components solo para interactividad real.
-- **API:** GraphQL (Yoga) schema-first, Node.js. Resolvers finos: la lógica vive en
-  servicios, no en el resolver.
-- **UI:** paquete propio `packages/ui` (tokens + componentes + Storybook). Nada de
-  librerías de UI de terceros sin una decisión escrita en `docs/ARCHITECTURE.md`.
-- **Auth:** WebAuthn/passkeys (FIDO2), sesión HttpOnly, step-up para transferencias.
-- **Verificación:** Playwright + axe-core + regresión visual en `packages/verify`,
-  gate de merge en GitHub Actions (GitLab espejo cortado en la revisión adversarial).
+- **Monorepo:** pnpm workspaces + Turborepo. Node >= 20.
+- **Web:** Next.js (App Router) + React + TypeScript. Server Components by default; Client Components only for real browser interactivity.
+- **API:** GraphQL (Yoga) schema-first, Node.js. Thin resolvers: business logic lives in testable services.
+- **UI:** Internal `@verifyflow/ui` package (`packages/ui`) following the editorial Mercury/Stripe system. No third-party UI libraries without a written decision in `docs/ARCHITECTURE.md`.
+- **Auth:** WebAuthn/passkeys (FIDO2), `HttpOnly` session cookies, passkey step-up confirmation for transfers.
+- **Verification:** Playwright + `axe-core` WCAG 2.2 AA + visual regression in `packages/verify`, enforced as a merge gate in GitHub Actions.
 
-## Comandos no-obvios
+## Workspace Commands
 
 ```bash
-pnpm install          # workspace completo; esbuild ya está aprobado
-pnpm build            # turbo: api (tsc) + web (next build)
-pnpm typecheck        # tsc --noEmit en los 4 paquetes
-pnpm lint             # ESLint flat en web; tsc en el resto (transitorio, ver ROADMAP)
-pnpm verify           # suite de verificación (Fase 4; hoy stub que falla a propósito)
+pnpm install            # install full workspace
+pnpm check:ai-context   # validate rules, skill symlinks, and harness hygiene
+pnpm lint               # ESLint flat config in web; tsc --noEmit in other packages
+pnpm typecheck          # tsc --noEmit across all 4 packages
+pnpm build              # turbo: api (tsc) + web (next build)
+pnpm test               # API integration and unit tests
+pnpm verify             # Playwright E2E + axe-core WCAG 2.2 AA + visual regression
 ```
 
-> `pnpm verify` **falla a propósito** hasta la Fase 4: es el gate futuro, no un bug.
-> El job `verify` en GitLab CI está `allow_failure: true` por la misma razón.
-
-## Arquitectura
+## Architecture
 
 ```
-apps/web        Next.js dashboard (login, saldos, beneficiarios, transferencias)
-apps/api        GraphQL API (auth, cuentas, beneficiarios, transferencias)
-packages/ui     design system compartido (tokens, componentes, Storybook)
-packages/verify motor de verificación de browser para CI (E2E + a11y + visual)
+apps/web        Next.js dashboard (landing, passkey login, overview, new transfer)
+apps/api        GraphQL API (auth, accounts, beneficiaries, transfers)
+packages/ui     Shared editorial design system (tokens + components)
+packages/verify Browser verification suite for CI (E2E + a11y + visual)
 ```
 
-Reglas de frontera: `web` nunca importa de `api` (solo vía GraphQL HTTP), `api` nunca
-importa de `web`, y solo `packages/*` es compartido. Una app no importa otra app.
+Boundary rules: `web` never imports from `api` (GraphQL over HTTP only), `api` never imports from `web`, and only `packages/*` is shared. An app never imports another app.
 
-Los patrones no son skills: son **rules** de `ai-context/rules/`, que el harness
-inyecta solo al abrir un archivo que matchea su `paths:`. El router con la tabla
-completa vive en `ai-context/rules/INDEX.md` — ese archivo sí está siempre en contexto.
+## Rules & Skills
 
-🔴 **La inyección va adjunta a la tool `Read`** (medido en front-b2b, 2026-08-28):
-abrir un archivo con `cat` por Bash **no inyecta ninguna rule**. Si trabajás por
-shell, estás sin convenciones: leé la rule que aplica con `Read` antes de escribir.
+- **Rules (`ai-context/rules/`):** Path-scoped conventions loaded when opening matching files. See `ai-context/rules/INDEX.md` for the full router table.
+  - Note: Rule injection attaches to `Read` tool calls; reading files via shell (`cat`) does not inject rules. Always read the applicable rule before editing.
+- **Skills (`ai-context/skills/`):** Step-by-step procedures discovered via `.agents/skills/`:
 
-## Skills
-
-Procedimientos paso a paso en `ai-context/skills/` (auto-invocan por description
-matching desde `.agents/skills/`):
-
-| Skill | Cuándo |
+| Skill | When to use |
 |---|---|
-| `browser-verify` | Correr o extender la suite de verificación, PRs con cambios de UI |
-| `accessibility` | Crear/modificar cualquier componente o página, auditorías WCAG |
+| `feature-flow` | End-to-end feature/fix delivery: rules -> plan -> implement -> verify -> review -> commit |
+| `adversarial-review` | Independent pre-PR audit of `git diff` against repo rules with refutation pass |
+| `accessibility` | Creating or modifying any UI component or route, or auditing WCAG 2.2 AA |
+| `browser-verify` | Running or extending Playwright E2E, `axe-core`, or visual regression baselines |
 
-## Límites duros
+## Hard Limits
 
-- Datos 100% semilla/demo. Nada de credenciales reales ni secretos en el repo (`.env*` gitignored).
-- Cero código, datos o assets de proyectos de empleadores: patrones reescritos, nunca copiados.
-- Sin trabajo en `node_modules/`, `.next/` ni `dist/` (artefactos).
+- 100% seeded/demo data. Zero real credentials or secrets in the repository (`.env*` is gitignored).
+- Zero work inside `node_modules/`, `.next/`, or `dist/` build artifacts.

@@ -10,6 +10,7 @@
   },
   "scripts": {
     "build": "turbo run build",
+    "check:ai-context": "node scripts/check-ai-context.mjs",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "test": "turbo run test",

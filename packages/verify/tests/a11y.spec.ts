@@ -24,6 +24,11 @@ test("authenticated dashboard route has zero critical or serious axe violations"
     await expect(page.getByTestId("dashboard-user-email")).toBeVisible();
 
     await auditRouteWithAxe(page, "/dashboard");
+
+    await page.getByTestId("new-transfer-link").click();
+    await page.waitForURL("**/transfers/new");
+    await expect(page.getByRole("heading", { name: "New Transfer" })).toBeVisible();
+    await auditRouteWithAxe(page, "/transfers/new");
   } finally {
     await detach();
   }

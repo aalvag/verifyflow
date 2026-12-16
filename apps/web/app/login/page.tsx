@@ -8,7 +8,7 @@ import {
   type PublicKeyCredentialCreationOptionsJSON,
   type PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/browser";
-import { Badge, Button, Card, tokens } from "@verifyflow/ui";
+import { Badge, Button, Card, Input, tokens } from "@verifyflow/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -138,22 +138,58 @@ export default function LoginPage() {
     }
   }
 
+  const ceremonyState = errorMessage ? "ERROR" : busyAction ? "WORKING" : "IDLE";
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: tokens.space.lg, maxWidth: "560px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: tokens.space.sm }}>
-        <h1 style={{ margin: 0, fontSize: "1.75rem" }}>Passkey Access</h1>
-        <Badge tone="accent">FIDO2 / WebAuthn</Badge>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: tokens.space.lg,
+        maxWidth: "440px",
+        margin: "24px auto 0",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: tokens.space.sm, flexWrap: "wrap" }}>
+        <h1
+          style={{
+            margin: 0,
+            fontSize: "1.5rem",
+            fontWeight: 700,
+            letterSpacing: "-0.02em",
+            color: tokens.color.foreground,
+          }}
+        >
+          Passkey Access
+        </h1>
+        <Badge tone="neutral">FIDO2 / WebAuthn</Badge>
       </div>
 
-      <Card title="Demo Account: demo@verifyflow.dev">
-        <p style={{ marginTop: 0, color: tokens.color.muted }}>
+      <Card title="Demo Account">
+        <p
+          style={{
+            marginTop: 0,
+            marginBottom: tokens.space.md,
+            fontSize: "0.875rem",
+            color: tokens.color.muted,
+          }}
+        >
           Register a new passkey on this device or sign in with a passkey you previously
           registered. Sessions use an HttpOnly cookie.
         </p>
 
-        <div style={{ display: "flex", gap: tokens.space.md, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: tokens.space.md }}>
+          <Input
+            label="Account identifier"
+            value="demo@verifyflow.dev"
+            readOnly
+            monospace
+            aria-label="Account identifier"
+          />
+
           <Button
             variant="primary"
+            fullWidth
             onClick={handleRegisterPasskey}
             isLoading={busyAction === "register"}
             disabled={busyAction !== null}
@@ -161,8 +197,24 @@ export default function LoginPage() {
           >
             Register passkey
           </Button>
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: tokens.space.sm,
+              color: tokens.color.muted,
+              fontSize: "0.75rem",
+            }}
+          >
+            <span style={{ flex: 1, height: "1px", backgroundColor: tokens.color.border }} />
+            <span>or sign in with an existing passkey</span>
+            <span style={{ flex: 1, height: "1px", backgroundColor: tokens.color.border }} />
+          </div>
+
           <Button
             variant="secondary"
+            fullWidth
             onClick={handleLoginPasskey}
             isLoading={busyAction === "login"}
             disabled={busyAction !== null}
@@ -175,16 +227,37 @@ export default function LoginPage() {
         <div
           aria-live="polite"
           data-testid="auth-status"
-          style={{ marginTop: tokens.space.md, minHeight: "1.5rem" }}
+          style={{
+            marginTop: tokens.space.lg,
+            paddingTop: tokens.space.md,
+            borderTop: `1px solid ${tokens.color.border}`,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+            gap: tokens.space.sm,
+            fontSize: "0.8125rem",
+          }}
         >
-          {statusMessage ? (
-            <p style={{ margin: 0, color: tokens.color.accent }}>{statusMessage}</p>
-          ) : null}
           {errorMessage ? (
             <p role="alert" style={{ margin: 0, color: tokens.color.danger, fontWeight: 500 }}>
               {errorMessage}
             </p>
-          ) : null}
+          ) : (
+            <p style={{ margin: 0, color: statusMessage ? tokens.color.foreground : tokens.color.muted }}>
+              {statusMessage || "Ready for WebAuthn ceremony on this device."}
+            </p>
+          )}
+          <span
+            className="vf-mono"
+            style={{
+              fontSize: "0.75rem",
+              fontWeight: 500,
+              color: errorMessage ? tokens.color.danger : tokens.color.muted,
+              flexShrink: 0,
+            }}
+          >
+            {ceremonyState}
+          </span>
         </div>
       </Card>
     </div>

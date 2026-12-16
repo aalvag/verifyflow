@@ -5,9 +5,19 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
   hint?: string;
+  monospace?: boolean;
 }
 
-export function Input({ label, error, hint, id, style, ...rest }: InputProps) {
+export function Input({
+  label,
+  error,
+  hint,
+  monospace = false,
+  id,
+  type,
+  style,
+  ...rest
+}: InputProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = `${inputId}-error`;
@@ -18,12 +28,12 @@ export function Input({ label, error, hint, id, style, ...rest }: InputProps) {
     .join(" ");
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: tokens.space.xs }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
       <label
         htmlFor={inputId}
         style={{
-          fontSize: "0.875rem",
-          fontWeight: 600,
+          fontSize: "0.8125rem",
+          fontWeight: 500,
           color: tokens.color.foreground,
         }}
       >
@@ -31,22 +41,34 @@ export function Input({ label, error, hint, id, style, ...rest }: InputProps) {
       </label>
       <input
         id={inputId}
+        type={type}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
         style={{
-          padding: `${tokens.space.sm} ${tokens.space.md}`,
+          width: "100%",
+          padding: "10px 12px",
           borderRadius: tokens.radius.md,
-          border: `1px solid ${error ? tokens.color.danger : tokens.color.muted}`,
-          backgroundColor: tokens.color.background,
+          border: `1px solid ${error ? tokens.color.danger : tokens.color.border}`,
+          backgroundColor: rest.readOnly ? tokens.color.canvas : tokens.color.surface,
           color: tokens.color.foreground,
-          fontSize: "1rem",
+          fontFamily: monospace ? tokens.font.mono : tokens.font.sans,
+          fontSize: monospace ? "0.875rem" : "0.9375rem",
+          fontVariantNumeric: type === "number" ? "tabular-nums" : undefined,
           lineHeight: 1.4,
+          boxShadow: "none",
           ...style,
         }}
         {...rest}
       />
       {hint ? (
-        <span id={hintId} style={{ fontSize: "0.8125rem", color: tokens.color.muted }}>
+        <span
+          id={hintId}
+          style={{
+            fontSize: "0.8125rem",
+            color: tokens.color.muted,
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
           {hint}
         </span>
       ) : null}

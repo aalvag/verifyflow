@@ -1,16 +1,32 @@
 export const tokens = {
   color: {
-    background: "#ffffff",
-    foreground: "#111827",
-    muted: "#6b7280",
-    accent: "#2563eb",
-    danger: "#dc2626",
-    success: "#15803d",
+    canvas: "#FAFAFA",
+    surface: "#FFFFFF",
+    surfaceSubtle: "#F4F4F5",
+    background: "#FFFFFF",
+    foreground: "#0F172A",
+    secondary: "#334155",
+    muted: "#64748B",
+    border: "#E5E7EB",
+    borderStrong: "#CBD5E1",
+    accent: "#0F172A",
+    accentHover: "#1E293B",
+    accentForeground: "#FFFFFF",
+    success: "#15803D",
+    successSurface: "#F0FDF4",
+    successBorder: "#BBF7D0",
+    danger: "#DC2626",
+    dangerSurface: "#FEF2F2",
+    dangerBorder: "#FECACA",
+  },
+  font: {
+    sans: 'var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    mono: 'var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
   },
   radius: {
     sm: "4px",
-    md: "8px",
-    lg: "12px",
+    md: "6px",
+    lg: "8px",
   },
   space: {
     xs: "4px",
@@ -18,6 +34,7 @@ export const tokens = {
     md: "16px",
     lg: "24px",
     xl: "32px",
+    xxl: "48px",
   },
 } as const;
 
